@@ -14,10 +14,44 @@ spec:
         app: nginx
     spec:
       containers:
-      - name: nginx
-        image: nginx:1.30.9
-        ports:
-        - containerPort: 80
+        - name: nginx
+          image: nginx:1.30.9
+          ports:
+            - containerPort: 80
+          resources:
+            limits:
+              memory: 512Mi # TODO: Set this to the maximum amount of memory you want your workload to use
+              cpu: 100m # TODO: Set this to the maximum amount of CPU you want your workload to use
+            requests:
+              memory: 512Mi # TODO: Set this to the amount of Memory you want to reserve for your workload
+              cpu: 100m # TODO: Set this to the amount of CPU you want to reserve for your workload
+          imagePullPolicy: Always
+          livenessProbe:
+            # TODO: Change the livenessProbe setting to reflect your application's health
+            exec:
+              command:
+                - cat
+                - /tmp/healthy
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            # TODO: Change the readinessProbe setting to reflect your application's readiness to serve traffic
+            exec:
+              command:
+                - cat
+                - /tmp/healthy
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      priorityClassName: high-priority
+  replicas: 3
+
 ---
 apiVersion: apps/v1
 kind: Deployment
@@ -35,7 +69,40 @@ spec:
         app: nginx-2
     spec:
       containers:
-      - name: nginx-2
-        image: nginx:1.13.0
-        ports:
-        - containerPort: 80
+        - name: nginx-2
+          image: nginx:1.13.0
+          ports:
+            - containerPort: 80
+          resources:
+            limits:
+              memory: 512Mi # TODO: Set this to the maximum amount of memory you want your workload to use
+              cpu: 100m # TODO: Set this to the maximum amount of CPU you want your workload to use
+            requests:
+              memory: 512Mi # TODO: Set this to the amount of Memory you want to reserve for your workload
+              cpu: 100m # TODO: Set this to the amount of CPU you want to reserve for your workload
+          imagePullPolicy: Always
+          livenessProbe:
+            # TODO: Change the livenessProbe setting to reflect your application's health
+            exec:
+              command:
+                - cat
+                - /tmp/healthy
+            initialDelaySeconds: 5
+            periodSeconds: 5
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities:
+              drop:
+                - ALL
+          readinessProbe:
+            # TODO: Change the readinessProbe setting to reflect your application's readiness to serve traffic
+            exec:
+              command:
+                - cat
+                - /tmp/healthy
+            initialDelaySeconds: 5
+            periodSeconds: 5
+      priorityClassName: high-priority
+  replicas: 3
